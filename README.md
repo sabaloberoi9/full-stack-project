@@ -1,120 +1,103 @@
 # AI Coding Challenge Hub
 
-An interactive technical assessment platform built with FastAPI, React (Vite), SQLite, and the Google Gemini API. The application dynamically generates multiple-choice programming and system design challenges, enforces rolling daily usage quotas, records user submissions, and tracks live accuracy analytics.
+An interactive full-stack technical assessment platform built with **FastAPI**, **React (Vite)**, **SQLite**, **Clerk Auth**, and the **Google Gemini API**. Dynamically generates multiple-choice challenges across four CS tracks, enforces a rolling 24-hour usage quota, verifies answers server-side, and tracks live accuracy metrics.
 
 ---
 
-## Attribution and Foundation
+## Demo
 
-This project originated from the tutorial [How To Build a FastAPI & React Full Stack App | Clerk, Databases, LLMs & More](https://www.youtube.com/watch?v=13tMEW8r6C0) by Tech With Tim.
-
-The tutorial provided the architectural starting point for connecting a FastAPI backend with Clerk authentication, SQLite persistence, and an LLM generation endpoint. Building upon that foundation, this repository represents an extensive engineering overhaul that introduces domain-specific prompt engineering, database schema evolution for answer tracking, server-side accuracy aggregation, rate throttling, and bug fixes.
-
----
-
-## Key Features and Architectural Overhaul
-
-While the base tutorial demonstrated basic challenge generation, the following enhancements and systems were engineered independently:
-
-### 1. Google Gemini AI Engine and Domain Specialization
-* Shifted the AI orchestration layer to the Google Gemini API (`google-genai`).
-* Expanded challenge generation from generic coding questions into four focused technical tracks:
-  * Programming (Core Languages and Syntax)
-  * Data Structures and Algorithms
-  * Large Language Models (Prompting, Architecture, Logits)
-  * Cloud Architecture
-* Added difficulty selection (Easy, Medium, Hard) that dynamically modifies prompts and temperature parameters.
-
-### 2. State-Driven Answer Tracking and Schema Migrations
-* Modified the SQLAlchemy `Challenge` model by adding `selected_option` and `is_correct` database columns.
-* Patched existing SQLite database tables safely using runtime migrations without dropping historical data.
-* Implemented automatic table creation (`Base.metadata.create_all`) inside the application startup sequence.
-
-### 3. Server-Side Validation and Analytics Engine
-* Created the `PATCH /api/challenges/{id}/answer` endpoint to evaluate selected answers server-side, verify against the correct option ID, and persist results.
-* Built the `GET /api/stats` endpoint using SQLAlchemy query filters to aggregate:
-  * Total questions answered
-  * Total correct answers
-  * Real-time accuracy percentage
-* Integrated an instant-refresh metrics banner directly into the UI header.
-
-### 4. Strict Daily Quota Throttling
-* Replaced development quotas with an enforced production-style limit of **5 challenges per 24-hour rolling window**.
-* Implemented HTTP 429 rate-limit exception handling in FastAPI with client-side UI lockouts when remaining quota reaches zero.
-
-### 5. Developer GitHub Authentication
-* Integrated Clerk SSO Social Connections to enable one-click GitHub OAuth logins for software developers alongside standard email authentication.
-
-### 6. React Component Recycling Bug Fix
-* Diagnosed and fixed a critical UI bug where selecting an option on an initial question caused subsequent newly generated questions to render as already answered.
-* Implemented strict component lifecycle re-mounting via unique identification keys (`key={challenge.id}`).
-
-### 7. Dual-View Interface Architecture
-* Re-engineered the single-page view into a clean two-tab navigation system (`App.jsx`), allowing users to toggle between the **Generator** and the **History Panel** to review previous submissions and stored explanations without losing session state.
+<!-- Paste your muted GitHub Issue/PR upload URL on the line below (on its own line, no Markdown formatting) so GitHub renders an inline video player: -->
+<!-- PASTE_GITHUB_VIDEO_URL_HERE -->
 
 ---
 
-## The Dark Mode Saga: An Engineering Retrospective
+## Attribution & Foundation
 
-During development, an effort was made to introduce an ambitious slate-and-navy night mode (`#0f172a` canvas, dark inputs, and styled Clerk authentication modals).
+This project started from the tutorial *How To Build a FastAPI & React Full Stack App | Clerk, Databases, LLMs & More* by **Tech With Tim**, which provided the baseline wiring for FastAPI, Clerk authentication, SQLite persistence, and basic LLM generation.
 
-What followed was a reminder that theming a hybrid component ecosystem requires careful coordination across styling layers.
+Everything listed below was designed and added on top of that foundation as a full-stack overhaul.
 
-### The Conflict
-1. **Third-Party Modal Collisions:** Clerk comes with its own robust styling layer. Injecting third-party theme packages collided with custom CSS variables, turning login inputs into low-contrast grey boxes and leaving modal text partially invisible.
-2. **Cascading Contrast Collapse:** Applying dark container styles broke local component styling. Text elements, question option buttons, and card borders retained inherited light-theme styles, producing an unreadable UI with white text on off-white backgrounds and washed-out borders.
-3. **Cognitive Fatigue:** Instead of looking like a sleek terminal, the interface felt disjointed and painful to navigate. Multiple-choice questions require instant legibility, clean visual feedback, and crisp green and red result indicators.
+---
 
-### The Engineering Decision
-Rather than spending hours writing complex CSS specificity overrides to fight third-party iframe and modal layers, the decision was made to scrap the night theme entirely. 
+## Independent Enhancements & Overhaul
 
-The UI was rolled back and standardized around an intentional, high-contrast light slate theme (`#f8fafc` background, crisp white container cards, deep slate typography, and soft semantic feedback badges). Clean ergonomics, proper contrast, and readable content prioritize user experience over aesthetic complexity.
+1. **Google Gemini Engine & 4 Technical Tracks (`google-genai`)**
+   * Replaced the baseline provider with the Google Gemini API.
+   * Expanded into four tracks: *Programming*, *Data Structures & Algorithms*, *Large Language Models (Prompting, Architecture, Logits)*, and *Cloud Architecture*.
+   * Added difficulty tiers (*Easy*, *Medium*, *Hard*) that dynamically tune prompt constraints and generation temperature.
+2. **State-Driven Answer Tracking & Safe Schema Migrations**
+   * Extended the SQLAlchemy `Challenge` model with `selected_option` and `is_correct` columns.
+   * Added runtime SQLite migrations to patch existing tables without dropping prior submission history, paired with `Base.metadata.create_all` at startup.
+3. **Server-Side Verification & Live Analytics API**
+   * Built `PATCH /api/challenges/{id}/answer` to evaluate submissions server-side against the stored answer key and persist outcomes.
+   * Built `GET /api/stats` using SQLAlchemy aggregations to return total answered, total correct, and live accuracy percentage, wired to an instant-refresh UI banner.
+4. **Rolling 24-Hour Rate Limiting**
+   * Enforced a 5-challenge cap per 24-hour rolling window via FastAPI `HTTP 429` responses, paired with client-side lockout states when remaining quota hits zero.
+5. **Developer OAuth Login**
+   * Added Clerk social connections for one-click GitHub OAuth and Google SSO alongside email login.
+6. **React Component-Recycling Bug Fix**
+   * Fixed a state bug where selecting an option on one question caused newly generated questions to inherit already-answered UI state by enforcing lifecycle re-mounting with `key={challenge.id}`.
+7. **Dual-View Navigation (`App.jsx`)**
+   * Rebuilt the single view into two persistent tabs — **Generator** and **History** — so users can review past submissions and stored explanations without losing session state.
+
+---
+
+## Engineering Retrospective: Why Full Dark Mode Was Rolled Back
+
+An early sprint tested a full slate-and-navy dark theme (`#0f172a` canvas, dark inputs, and styled Clerk authentication modals), which surfaced three practical conflicts:
+
+* **Third-party modal collisions:** Clerk's internal styling clashed with custom CSS variables, turning login inputs into low-contrast grey boxes and obscuring modal text.
+* **Inherited contrast failures:** Nested option buttons and borders retained light-theme defaults, causing unreadable white-on-off-white states.
+* **Legibility overhead:** Multiple-choice drills rely on rapid scanning and unambiguous pass/fail feedback.
+
+**Decision:** Rather than maintaining fragile CSS overrides across Clerk's third-party modal styling, the page shell, navigation, welcome view, and auth modals stay light and high-contrast, while challenge cards, dropdowns, History items, and the metrics bar use dark slate surfaces with crisp white typography and green/red semantic feedback badges.
+
+---
+
+## Known Limitations & Next Steps
+
+* **Plain-text code & math formatting:** LLM-returned fenced code blocks (`` ```python `` / `` ```javascript ``) and LaTeX math delimiters (e.g., `$\Delta W = BA$`) currently render literally; planned fix is adding a Markdown syntax-highlighting and math renderer on the challenge card component.
+* **Rounding consistency:** The live accuracy display currently shows mixed decimal precision across denominators (e.g., `57%` vs. `62.5%`).
 
 ---
 
 ## Tech Stack
 
-* **Backend:** FastAPI (Python 3.12+), Uvicorn
-* **Database & ORM:** SQLite, SQLAlchemy
+* **Backend:** FastAPI (Python 3.12+), Uvicorn, SQLAlchemy, SQLite
 * **AI Provider:** Google Gemini API (`google-genai`)
 * **Frontend:** React 18, Vite, JavaScript (ES6+)
-* **Authentication:** Clerk Auth (JWT verification, GitHub OAuth, Google SSO)
-* **Package Managers:** `uv` (Python), `npm` (Node.js)
+* **Auth:** Clerk (JWT verification, GitHub OAuth, Google SSO)
+* **Tooling:** `uv`, `npm`
 
 ---
 
-## Setup and Installation
+## Local Setup
 
 ### Prerequisites
-* Python 3.12 or higher
-* Node.js 18 or higher
-* A Google Gemini API key
-* A Clerk account with publishable and secret keys
+* Python 3.12+ and `uv`
+* Node.js 18+
+* Google Gemini API key and Clerk publishable/secret keys
 
-### Backend Setup
-Navigate to the `backend` folder, create a `.env` file with your keys, and start the server:
-
-~~~bash
+### Backend
+```bash
 cd backend
-# Add to backend/.env:
+
+# Add to backend/.env (do not commit .env):
 # GEMINI_API_KEY=your_gemini_api_key_here
 # CLERK_SECRET_KEY=your_clerk_secret_key_here
 
 uv run server.py
-~~~
+```
+API runs at `http://localhost:8000`.
 
-The backend API runs at `http://localhost:8000`.
-
-### Frontend Setup
-Navigate to the `frontend` folder, create a `.env` file with your Clerk key, install packages, and start Vite:
-
-~~~bash
+### Frontend
+```bash
 cd frontend
-# Add to frontend/.env:
+
+# Add to frontend/.env (do not commit .env):
 # VITE_CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key_here
 
 npm install
 npm run dev
-~~~
-
-The frontend app runs at `http://localhost:5173`.
+```
+App runs at `http://localhost:5173`.
