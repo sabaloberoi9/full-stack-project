@@ -6,8 +6,7 @@ An interactive full-stack technical assessment platform built with **FastAPI**, 
 
 ## Demo
 
-<!-- Paste your muted GitHub Issue/PR upload URL on the line below (on its own line, no Markdown formatting) so GitHub renders an inline video player: -->
-<!-- PASTE_GITHUB_VIDEO_URL_HERE -->
+https://github.com/sabaloberoi9/full-stack-project/issues/1
 
 ---
 
