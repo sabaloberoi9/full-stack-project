@@ -6,7 +6,7 @@ An interactive full-stack technical assessment platform built with **FastAPI**, 
 
 ## Demo
 
-https://github.com/sabaloberoi9/full-stack-project/issues/1
+[Live Demo](https://github.com/sabaloberoi9/full-stack-project/issues/1)
 
 ---
 
